@@ -33,6 +33,9 @@ yarn-error.log*
 # Vercel
 .vercel
 
+# Local editor / preview config
+.claude
+
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts

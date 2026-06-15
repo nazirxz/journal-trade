@@ -21,30 +21,22 @@ export function Drawer({ open, onClose, title, children }: DrawerProps) {
 
   return (
     <>
-      {open && (
-        <div className="fixed inset-0 z-40 bg-black/40" onClick={onClose} />
-      )}
+      {open && <div className="fixed inset-0 z-40 bg-black/40" onClick={onClose} />}
       <div
-        className={`fixed top-0 right-0 h-full z-50 w-full max-w-md shadow-2xl transition-transform duration-300 ${
+        className={`fixed top-0 right-0 h-full z-50 w-full max-w-md bg-background border-l border-border shadow-xl transition-transform duration-300 ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
-        style={{ background: "var(--background)", borderLeft: "1px solid var(--border)" }}
       >
-        <div className="flex items-center justify-between p-5 border-b" style={{ borderColor: "var(--border)" }}>
-          <h2 className="text-lg font-semibold" style={{ color: "var(--foreground)" }}>
-            {title}
-          </h2>
+        <div className="flex items-center justify-between px-5 h-14 border-b border-border">
+          <h2 className="text-base font-semibold text-foreground">{title}</h2>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:opacity-70"
-            style={{ background: "var(--muted)", color: "var(--muted-foreground)" }}
+            className="w-8 h-8 rounded-md flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           >
             <X size={16} />
           </button>
         </div>
-        <div className="overflow-y-auto h-[calc(100%-64px)] p-5">
-          {children}
-        </div>
+        <div className="overflow-y-auto h-[calc(100%-56px)] p-5">{children}</div>
       </div>
     </>
   );

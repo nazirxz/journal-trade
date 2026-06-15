@@ -7,8 +7,8 @@ import { Modal } from "@/components/ui/Modal";
 import { Drawer } from "@/components/ui/Drawer";
 import { PnLBadge } from "@/components/trading/PnLBadge";
 import { PageSpinner } from "@/components/ui/Spinner";
-import { formatDate, formatCurrency } from "@/lib/utils";
-import { Plus, Filter } from "lucide-react";
+import { formatDate, formatCurrency, cn } from "@/lib/utils";
+import { Plus } from "lucide-react";
 import type { HoldingWithSector, Sector } from "@/types/database";
 
 const EMPTY_FORM = {
@@ -16,6 +16,10 @@ const EMPTY_FORM = {
   status: "open" as "open" | "closed", opened_at: new Date().toISOString().split("T")[0],
   close_price: "", closed_at: "", note: "",
 };
+
+const inputClass =
+  "w-full px-3 py-2 text-sm rounded-lg border border-border bg-background text-foreground outline-none focus:border-foreground/40 transition-colors";
+const labelClass = "text-xs font-medium block mb-1 text-muted-foreground";
 
 export default function HoldingsPage() {
   const [holdings, setHoldings] = useState<HoldingWithSector[]>([]);
@@ -123,134 +127,105 @@ export default function HoldingsPage() {
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="text-xs font-semibold block mb-1" style={{ color: "var(--muted-foreground)" }}>Ticker *</label>
-          <input type="text" value={form.ticker} onChange={(e) => setForm({ ...form, ticker: e.target.value.toUpperCase() })}
-            placeholder="BBCA"
-            className="w-full px-3 py-2 text-sm rounded-lg border outline-none uppercase"
-            style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }} />
+          <label className={labelClass}>Ticker *</label>
+          <input type="text" value={form.ticker} onChange={(e) => setForm({ ...form, ticker: e.target.value.toUpperCase() })} placeholder="BBCA" className={`${inputClass} uppercase`} />
         </div>
         <div>
-          <label className="text-xs font-semibold block mb-1" style={{ color: "var(--muted-foreground)" }}>Status</label>
-          <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as "open" | "closed" })}
-            className="w-full px-3 py-2 text-sm rounded-lg border outline-none"
-            style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }}>
+          <label className={labelClass}>Status</label>
+          <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as "open" | "closed" })} className={inputClass}>
             <option value="open">Open</option>
             <option value="closed">Closed</option>
           </select>
         </div>
       </div>
       <div>
-        <label className="text-xs font-semibold block mb-1" style={{ color: "var(--muted-foreground)" }}>Nama Perusahaan</label>
-        <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
-          placeholder="Bank Central Asia"
-          className="w-full px-3 py-2 text-sm rounded-lg border outline-none"
-          style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }} />
+        <label className={labelClass}>Nama Perusahaan</label>
+        <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Bank Central Asia" className={inputClass} />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="text-xs font-semibold block mb-1" style={{ color: "var(--muted-foreground)" }}>Avg Price (Rp) *</label>
-          <input type="number" value={form.avg_price} onChange={(e) => setForm({ ...form, avg_price: e.target.value })}
-            placeholder="9500"
-            className="w-full px-3 py-2 text-sm rounded-lg border outline-none"
-            style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }} />
+          <label className={labelClass}>Avg Price (Rp) *</label>
+          <input type="number" value={form.avg_price} onChange={(e) => setForm({ ...form, avg_price: e.target.value })} placeholder="9500" className={inputClass} />
         </div>
         <div>
-          <label className="text-xs font-semibold block mb-1" style={{ color: "var(--muted-foreground)" }}>Lot *</label>
-          <input type="number" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })}
-            placeholder="10"
-            className="w-full px-3 py-2 text-sm rounded-lg border outline-none"
-            style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }} />
+          <label className={labelClass}>Lot *</label>
+          <input type="number" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} placeholder="10" className={inputClass} />
         </div>
       </div>
       {form.status === "closed" && (
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs font-semibold block mb-1" style={{ color: "var(--muted-foreground)" }}>Harga Jual</label>
-            <input type="number" value={form.close_price} onChange={(e) => setForm({ ...form, close_price: e.target.value })}
-              placeholder="10000"
-              className="w-full px-3 py-2 text-sm rounded-lg border outline-none"
-              style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }} />
+            <label className={labelClass}>Harga Jual</label>
+            <input type="number" value={form.close_price} onChange={(e) => setForm({ ...form, close_price: e.target.value })} placeholder="10000" className={inputClass} />
           </div>
           <div>
-            <label className="text-xs font-semibold block mb-1" style={{ color: "var(--muted-foreground)" }}>Tanggal Jual</label>
-            <input type="date" value={form.closed_at} onChange={(e) => setForm({ ...form, closed_at: e.target.value })}
-              className="w-full px-3 py-2 text-sm rounded-lg border outline-none"
-              style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }} />
+            <label className={labelClass}>Tanggal Jual</label>
+            <input type="date" value={form.closed_at} onChange={(e) => setForm({ ...form, closed_at: e.target.value })} className={inputClass} />
           </div>
         </div>
       )}
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="text-xs font-semibold block mb-1" style={{ color: "var(--muted-foreground)" }}>Sektor</label>
-          <select value={form.sector_id} onChange={(e) => setForm({ ...form, sector_id: e.target.value })}
-            className="w-full px-3 py-2 text-sm rounded-lg border outline-none"
-            style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }}>
+          <label className={labelClass}>Sektor</label>
+          <select value={form.sector_id} onChange={(e) => setForm({ ...form, sector_id: e.target.value })} className={inputClass}>
             <option value="">Tanpa sektor</option>
             {sectors.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
         </div>
         <div>
-          <label className="text-xs font-semibold block mb-1" style={{ color: "var(--muted-foreground)" }}>Tanggal Beli</label>
-          <input type="date" value={form.opened_at} onChange={(e) => setForm({ ...form, opened_at: e.target.value })}
-            className="w-full px-3 py-2 text-sm rounded-lg border outline-none"
-            style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }} />
+          <label className={labelClass}>Tanggal Beli</label>
+          <input type="date" value={form.opened_at} onChange={(e) => setForm({ ...form, opened_at: e.target.value })} className={inputClass} />
         </div>
       </div>
       <div>
-        <label className="text-xs font-semibold block mb-1" style={{ color: "var(--muted-foreground)" }}>Catatan</label>
-        <textarea value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })}
-          placeholder="Catatan tentang holding ini..." rows={2}
-          className="w-full px-3 py-2 text-sm rounded-lg border outline-none resize-none"
-          style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }} />
+        <label className={labelClass}>Catatan</label>
+        <textarea value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="Catatan tentang holding ini..." rows={2} className={`${inputClass} resize-none`} />
       </div>
     </div>
   );
 
+  const filterPill = (active: boolean) =>
+    cn(
+      "px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0",
+      active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground hover:bg-surface"
+    );
+
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+    <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="flex items-start justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-bold" style={{ fontFamily: "var(--font-family-serif)", color: "var(--foreground)" }}>
-            Holdings
-          </h1>
-          <p className="text-sm mt-0.5" style={{ color: "var(--muted-foreground)" }}>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Holdings</h1>
+          <p className="text-sm mt-1 text-muted-foreground">
             {totalOpen} open · {holdings.filter((h) => h.status === "closed").length} closed
           </p>
         </div>
         <button
           onClick={openNew}
-          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold hover:opacity-80"
-          style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}
+          className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity shrink-0"
         >
-          <Plus size={15} /> Tambah
+          <Plus size={15} /> <span className="hidden sm:inline">Tambah</span>
         </button>
       </div>
 
-      {/* Filters */}
-      <div className="flex items-center gap-2 flex-wrap mb-5">
-        <Filter size={13} style={{ color: "var(--muted-foreground)" }} />
+      <div className="flex items-center gap-1.5 flex-wrap mb-5 overflow-x-auto -mx-1 px-1">
         {(["all", "open", "closed"] as const).map((s) => (
-          <button key={s} onClick={() => setFilterStatus(s)}
-            className="px-3 py-1.5 rounded-full text-xs font-medium"
-            style={{
-              background: filterStatus === s ? "var(--primary)" : "var(--muted)",
-              color: filterStatus === s ? "var(--primary-foreground)" : "var(--muted-foreground)",
-            }}>
+          <button key={s} onClick={() => setFilterStatus(s)} className={filterPill(filterStatus === s)}>
             {s === "all" ? "Semua" : s === "open" ? "Open" : "Closed"}
           </button>
         ))}
         {sectors.length > 0 && (
           <>
-            <div className="w-px h-4 mx-1" style={{ background: "var(--border)" }} />
+            <div className="w-px h-4 mx-1 bg-border shrink-0" />
             {sectors.map((s) => (
-              <button key={s.id} onClick={() => setFilterSector(filterSector === s.id ? null : s.id)}
-                className="px-3 py-1.5 rounded-full text-xs font-medium"
-                style={{
-                  background: filterSector === s.id ? `${s.color}20` : "transparent",
-                  color: filterSector === s.id ? s.color : "var(--muted-foreground)",
-                  border: `1px solid ${filterSector === s.id ? s.color + "60" : "var(--border)"}`,
-                }}>
+              <button
+                key={s.id}
+                onClick={() => setFilterSector(filterSector === s.id ? null : s.id)}
+                className={cn(
+                  "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0",
+                  filterSector === s.id ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-surface"
+                )}
+              >
+                <span className="w-1.5 h-1.5 rounded-full" style={{ background: s.color }} />
                 {s.name}
               </button>
             ))}
@@ -260,33 +235,28 @@ export default function HoldingsPage() {
 
       <HoldingsTable holdings={filtered} onEdit={openEdit} />
 
-      {/* Add Modal */}
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="Tambah Holding" size="lg">
         <FormFields />
         <div className="flex gap-2 pt-4">
-          <button onClick={() => setModalOpen(false)} className="flex-1 py-2.5 rounded-lg text-sm"
-            style={{ background: "var(--muted)", color: "var(--muted-foreground)" }}>Batal</button>
-          <button onClick={handleSave} disabled={saving} className="flex-1 py-2.5 rounded-lg text-sm font-semibold disabled:opacity-60"
-            style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
+          <button onClick={() => setModalOpen(false)} className="flex-1 py-2.5 rounded-lg text-sm font-medium bg-muted text-muted-foreground hover:text-foreground transition-colors">Batal</button>
+          <button onClick={handleSave} disabled={saving} className="flex-1 py-2.5 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-60">
             {saving ? "Menyimpan..." : "Simpan"}
           </button>
         </div>
       </Modal>
 
-      {/* Edit Drawer */}
       <Drawer open={drawerOpen} onClose={() => { setDrawerOpen(false); setSelected(null); }} title={`Edit: ${selected?.ticker}`}>
         {selected && (
           <div>
-            {/* Summary */}
-            <div className="rounded-xl p-4 mb-5" style={{ background: "var(--muted)" }}>
+            <div className="rounded-lg border border-border p-4 mb-5">
               <div className="flex items-start justify-between mb-2">
                 <div>
-                  <p className="font-bold text-lg" style={{ color: "var(--foreground)" }}>{selected.ticker}</p>
-                  {selected.name && <p className="text-xs" style={{ color: "var(--muted-foreground)" }}>{selected.name}</p>}
+                  <p className="font-semibold text-lg text-foreground">{selected.ticker}</p>
+                  {selected.name && <p className="text-xs text-muted-foreground">{selected.name}</p>}
                 </div>
                 <PnLBadge avgPrice={selected.avg_price} closePrice={selected.close_price} quantity={selected.quantity} />
               </div>
-              <div className="grid grid-cols-2 gap-2 text-xs" style={{ color: "var(--muted-foreground)" }}>
+              <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
                 <span>Avg: Rp {formatCurrency(selected.avg_price)}</span>
                 <span>Lot: {selected.quantity}</span>
                 <span>Nilai: Rp {formatCurrency(selected.avg_price * selected.quantity * 100)}</span>
@@ -297,10 +267,8 @@ export default function HoldingsPage() {
             <FormFields />
 
             <div className="flex gap-2 pt-4">
-              <button onClick={handleDelete} className="px-4 py-2.5 rounded-lg text-sm font-medium"
-                style={{ background: "#fee2e2", color: "#b91c1c" }}>Hapus</button>
-              <button onClick={handleSave} disabled={saving} className="flex-1 py-2.5 rounded-lg text-sm font-semibold disabled:opacity-60"
-                style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
+              <button onClick={handleDelete} className="px-4 py-2.5 rounded-lg text-sm font-medium text-red-600 dark:text-red-400 hover:bg-muted transition-colors">Hapus</button>
+              <button onClick={handleSave} disabled={saving} className="flex-1 py-2.5 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-60">
                 {saving ? "Menyimpan..." : "Simpan Perubahan"}
               </button>
             </div>

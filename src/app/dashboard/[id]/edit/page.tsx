@@ -4,10 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { EntryEditor } from "@/components/journal/EntryEditor";
-import { MoodSelector } from "@/components/journal/MoodSelector";
-import { estimateReadingTime } from "@/lib/reading-time";
+import { EntryMetaPanel } from "@/components/journal/EntryMetaPanel";
+import { Drawer } from "@/components/ui/Drawer";
 import { PageSpinner } from "@/components/ui/Spinner";
-import { Save, ArrowLeft, Tag, Link2 } from "lucide-react";
+import { estimateReadingTime } from "@/lib/reading-time";
+import { Save, ArrowLeft, SlidersHorizontal } from "lucide-react";
 import type { JSONContent } from "@tiptap/react";
 import type { TradingSession, Holding, Tag as TagType, Mood, JournalEntry } from "@/types/database";
 
@@ -29,6 +30,7 @@ export default function EditEntryPage() {
   const [newTagInput, setNewTagInput] = useState("");
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [metaOpen, setMetaOpen] = useState(false);
   const bodyTextRef = useRef("");
 
   useEffect(() => {
@@ -131,134 +133,80 @@ export default function EditEntryPage() {
     setNewTagInput("");
   }
 
+  const metaProps = {
+    tradingDate, setTradingDate, sessionId, setSessionId, mood, setMood,
+    sessions, holdings, allTags, selectedTags, setSelectedTags,
+    selectedHoldings, setSelectedHoldings, newTagInput, setNewTagInput,
+    onAddTag: handleAddTag,
+  };
+
   if (loading) return <PageSpinner />;
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--background)" }}>
-      <div
-        className="sticky top-14 z-20 flex items-center gap-3 px-4 py-3 border-b"
-        style={{ background: "var(--background)", borderColor: "var(--border)" }}
-      >
+    <div className="min-h-screen bg-background">
+      <div className="sticky top-14 z-20 flex items-center gap-3 px-4 py-2.5 border-b border-border bg-background">
         <button
           onClick={() => router.back()}
-          className="w-8 h-8 rounded-lg flex items-center justify-center hover:opacity-70"
-          style={{ background: "var(--muted)", color: "var(--muted-foreground)" }}
+          className="w-8 h-8 rounded-md flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
         >
           <ArrowLeft size={16} />
         </button>
-        <span className="text-sm" style={{ color: "var(--muted-foreground)" }}>Edit Entry</span>
+        <span className="text-sm text-muted-foreground">Edit Entry</span>
         <div className="ml-auto flex items-center gap-2">
-          <label className="flex items-center gap-2 text-xs cursor-pointer" style={{ color: "var(--muted-foreground)" }}>
-            <div
-              className="relative w-9 h-5 rounded-full transition-colors cursor-pointer"
-              style={{ background: isDraft ? "var(--border)" : "var(--primary)" }}
-              onClick={() => setIsDraft(!isDraft)}
+          <button
+            onClick={() => setMetaOpen(true)}
+            className="xl:hidden flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-muted text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <SlidersHorizontal size={13} />
+            Detail
+          </button>
+          <button
+            onClick={() => setIsDraft(!isDraft)}
+            className="flex items-center gap-2 text-xs text-muted-foreground"
+          >
+            <span
+              className={`relative w-9 h-5 rounded-full transition-colors ${isDraft ? "bg-border" : "bg-primary"}`}
             >
-              <div
-                className="absolute top-0.5 w-4 h-4 rounded-full transition-transform"
-                style={{ background: "white", transform: isDraft ? "translateX(2px)" : "translateX(18px)" }}
+              <span
+                className="absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform"
+                style={{ transform: isDraft ? "translateX(2px)" : "translateX(18px)" }}
               />
-            </div>
+            </span>
             {isDraft ? "Draft" : "Publish"}
-          </label>
+          </button>
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition-opacity disabled:opacity-60"
-            style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-primary text-primary-foreground transition-opacity disabled:opacity-60 hover:opacity-90"
           >
             <Save size={14} />
-            {saving ? "Menyimpan..." : "Simpan"}
+            <span className="hidden sm:inline">{saving ? "Menyimpan..." : "Simpan"}</span>
           </button>
         </div>
       </div>
 
       <div className="flex max-w-6xl mx-auto">
-        <div className="flex-1 px-4 sm:px-8 py-8 max-w-3xl">
+        <div className="flex-1 px-4 sm:px-8 py-8 max-w-3xl min-w-0">
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Judul entry..."
-            className="w-full text-3xl sm:text-4xl font-bold mb-6 bg-transparent border-none outline-none"
-            style={{ fontFamily: "var(--font-family-serif)", color: "var(--foreground)" }}
+            className="w-full text-3xl sm:text-4xl font-bold tracking-tight mb-6 bg-transparent border-none outline-none text-foreground placeholder:text-muted-foreground/50"
           />
           {body && Object.keys(body).length > 0 && (
             <EntryEditor content={body} onChange={handleBodyChange} />
           )}
         </div>
 
-        <aside
-          className="hidden xl:block w-64 flex-shrink-0 border-l sticky top-28 h-[calc(100vh-112px)] overflow-y-auto p-5 space-y-6"
-          style={{ borderColor: "var(--border)" }}
-        >
-          <div>
-            <label className="text-xs font-semibold block mb-1.5" style={{ color: "var(--muted-foreground)" }}>Tanggal Trading</label>
-            <input type="date" value={tradingDate} onChange={(e) => setTradingDate(e.target.value)}
-              className="w-full px-3 py-2 text-sm rounded-lg border outline-none"
-              style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }} />
-          </div>
-          {sessions.length > 0 && (
-            <div>
-              <label className="text-xs font-semibold block mb-1.5" style={{ color: "var(--muted-foreground)" }}>Sesi Trading</label>
-              <select value={sessionId} onChange={(e) => setSessionId(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-lg border outline-none"
-                style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }}>
-                <option value="">Pilih sesi...</option>
-                {sessions.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-              </select>
-            </div>
-          )}
-          <MoodSelector value={mood} onChange={setMood} />
-          <div>
-            <label className="text-xs font-semibold flex items-center gap-1 mb-2" style={{ color: "var(--muted-foreground)" }}>
-              <Tag size={11} /> Tags
-            </label>
-            <div className="flex gap-1 mb-2">
-              <input type="text" value={newTagInput} onChange={(e) => setNewTagInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleAddTag()} placeholder="Tambah tag..."
-                className="flex-1 px-2 py-1.5 text-xs rounded-lg border outline-none"
-                style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }} />
-              <button onClick={handleAddTag} className="px-2 py-1.5 text-xs rounded-lg"
-                style={{ background: "var(--muted)", color: "var(--muted-foreground)" }}>+</button>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {allTags.map((t) => (
-                <button key={t.id}
-                  onClick={() => setSelectedTags((prev) => prev.includes(t.id) ? prev.filter((i) => i !== t.id) : [...prev, t.id])}
-                  className="px-2 py-0.5 rounded-full text-xs font-medium transition-all"
-                  style={{
-                    background: selectedTags.includes(t.id) ? `${t.color}20` : "var(--muted)",
-                    color: selectedTags.includes(t.id) ? t.color : "var(--muted-foreground)",
-                    border: `1px solid ${selectedTags.includes(t.id) ? t.color + "40" : "transparent"}`,
-                  }}>#{t.name}</button>
-              ))}
-            </div>
-          </div>
-          {holdings.length > 0 && (
-            <div>
-              <label className="text-xs font-semibold flex items-center gap-1 mb-2" style={{ color: "var(--muted-foreground)" }}>
-                <Link2 size={11} /> Holdings Terkait
-              </label>
-              <div className="space-y-1">
-                {holdings.map((h) => (
-                  <button key={h.id}
-                    onClick={() => setSelectedHoldings((prev) => prev.includes(h.id) ? prev.filter((i) => i !== h.id) : [...prev, h.id])}
-                    className="flex items-center gap-2 w-full px-2.5 py-2 rounded-lg text-xs transition-all"
-                    style={{
-                      background: selectedHoldings.includes(h.id) ? "var(--muted)" : "transparent",
-                      color: selectedHoldings.includes(h.id) ? "var(--foreground)" : "var(--muted-foreground)",
-                      border: `1px solid ${selectedHoldings.includes(h.id) ? "var(--border)" : "transparent"}`,
-                    }}>
-                    <span className="font-bold">{h.ticker}</span>
-                    <span className="truncate">{h.name}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+        <aside className="hidden xl:block w-64 shrink-0 border-l border-border sticky top-[6.5rem] h-[calc(100vh-6.5rem)] overflow-y-auto p-5">
+          <EntryMetaPanel {...metaProps} />
         </aside>
       </div>
+
+      <Drawer open={metaOpen} onClose={() => setMetaOpen(false)} title="Detail Entry">
+        <EntryMetaPanel {...metaProps} />
+      </Drawer>
     </div>
   );
 }

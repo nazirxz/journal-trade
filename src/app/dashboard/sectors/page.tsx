@@ -6,11 +6,15 @@ import { SectorCard } from "@/components/trading/SectorCard";
 import { Modal } from "@/components/ui/Modal";
 import { PageSpinner } from "@/components/ui/Spinner";
 import { Plus } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { DEFAULT_SECTORS } from "@/lib/seeds";
 import type { Sector } from "@/types/database";
 
 const COLORS = ["#3b82f6", "#f59e0b", "#10b981", "#8b5cf6", "#ef4444", "#06b6d4", "#f97316", "#84cc16", "#ec4899", "#6366f1"];
 const EMPTY_FORM = { name: "", code: "", color: "#10b981", description: "" };
+
+const inputClass =
+  "w-full px-3 py-2.5 text-sm rounded-lg border border-border bg-background text-foreground outline-none focus:border-foreground/40 transition-colors";
 
 type SectorWithCount = Sector & { holdings_count: number };
 
@@ -74,10 +78,7 @@ export default function SectorsPage() {
     if (editing) {
       await supabase.from("sectors").update({ ...form, code: form.code || null, description: form.description || null }).eq("id", editing.id);
     } else {
-      await supabase.from("sectors").insert({
-        ...form, code: form.code || null, description: form.description || null,
-        user_id: session.user.id, sort_order: sectors.length,
-      });
+      await supabase.from("sectors").insert({ ...form, code: form.code || null, description: form.description || null, user_id: session.user.id, sort_order: sectors.length });
     }
 
     setModalOpen(false);
@@ -94,26 +95,23 @@ export default function SectorsPage() {
   if (loading) return <PageSpinner />;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-8">
+    <div className="max-w-2xl mx-auto px-4 py-8">
+      <div className="flex items-start justify-between gap-3 mb-8">
         <div>
-          <h1 className="text-2xl font-bold" style={{ fontFamily: "var(--font-family-serif)", color: "var(--foreground)" }}>
-            Sektor Saham
-          </h1>
-          <p className="text-sm mt-0.5" style={{ color: "var(--muted-foreground)" }}>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Sektor Saham</h1>
+          <p className="text-sm mt-1 text-muted-foreground">
             {sectors.length} sektor · {sectors.reduce((a, s) => a + s.holdings_count, 0)} total holdings
           </p>
         </div>
         <button
           onClick={openNew}
-          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold hover:opacity-80 transition-opacity"
-          style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}
+          className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity shrink-0"
         >
-          <Plus size={15} /> Tambah Sektor
+          <Plus size={15} /> <span className="hidden sm:inline">Tambah Sektor</span>
         </button>
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid sm:grid-cols-2 gap-3">
         {sectors.map((s) => (
           <SectorCard key={s.id} sector={s} onEdit={openEdit} onDelete={handleDelete} />
         ))}
@@ -122,41 +120,33 @@ export default function SectorsPage() {
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? "Edit Sektor" : "Tambah Sektor"}>
         <div className="space-y-4">
           <div>
-            <label className="text-xs font-semibold block mb-1.5" style={{ color: "var(--muted-foreground)" }}>Nama Sektor</label>
-            <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Cth: Perbankan"
-              className="w-full px-3 py-2.5 text-sm rounded-lg border outline-none"
-              style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }} />
+            <label className="text-xs font-medium block mb-1.5 text-muted-foreground">Nama Sektor</label>
+            <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Cth: Perbankan" className={inputClass} />
           </div>
           <div>
-            <label className="text-xs font-semibold block mb-1.5" style={{ color: "var(--muted-foreground)" }}>Kode (opsional)</label>
-            <input type="text" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })}
-              placeholder="Cth: IDX Finance"
-              className="w-full px-3 py-2.5 text-sm rounded-lg border outline-none"
-              style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }} />
+            <label className="text-xs font-medium block mb-1.5 text-muted-foreground">Kode (opsional)</label>
+            <input type="text" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="Cth: IDX Finance" className={inputClass} />
           </div>
           <div>
-            <label className="text-xs font-semibold block mb-1.5" style={{ color: "var(--muted-foreground)" }}>Deskripsi (opsional)</label>
-            <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
-              placeholder="Deskripsi singkat sektor ini..." rows={2}
-              className="w-full px-3 py-2.5 text-sm rounded-lg border outline-none resize-none"
-              style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }} />
+            <label className="text-xs font-medium block mb-1.5 text-muted-foreground">Deskripsi (opsional)</label>
+            <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Deskripsi singkat sektor ini..." rows={2} className={`${inputClass} resize-none`} />
           </div>
           <div>
-            <label className="text-xs font-semibold block mb-2" style={{ color: "var(--muted-foreground)" }}>Warna</label>
+            <label className="text-xs font-medium block mb-2 text-muted-foreground">Warna</label>
             <div className="flex gap-2 flex-wrap">
               {COLORS.map((c) => (
-                <button key={c} onClick={() => setForm({ ...form, color: c })}
-                  className="w-7 h-7 rounded-full border-2 transition-transform hover:scale-110"
-                  style={{ background: c, borderColor: form.color === c ? "var(--foreground)" : "transparent" }} />
+                <button
+                  key={c}
+                  onClick={() => setForm({ ...form, color: c })}
+                  className={cn("w-7 h-7 rounded-full transition-transform hover:scale-110", form.color === c && "ring-2 ring-offset-2 ring-offset-background ring-foreground")}
+                  style={{ background: c }}
+                />
               ))}
             </div>
           </div>
           <div className="flex gap-2 pt-2">
-            <button onClick={() => setModalOpen(false)} className="flex-1 py-2.5 rounded-lg text-sm font-medium"
-              style={{ background: "var(--muted)", color: "var(--muted-foreground)" }}>Batal</button>
-            <button onClick={handleSave} disabled={saving} className="flex-1 py-2.5 rounded-lg text-sm font-semibold disabled:opacity-60"
-              style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
+            <button onClick={() => setModalOpen(false)} className="flex-1 py-2.5 rounded-lg text-sm font-medium bg-muted text-muted-foreground hover:text-foreground transition-colors">Batal</button>
+            <button onClick={handleSave} disabled={saving} className="flex-1 py-2.5 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-60">
               {saving ? "Menyimpan..." : "Simpan"}
             </button>
           </div>

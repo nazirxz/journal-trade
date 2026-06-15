@@ -15,8 +15,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors hover:opacity-70"
-      style={{ background: "var(--muted)", color: "var(--foreground)" }}
+      className="w-9 h-9 rounded-md flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
       title="Toggle tema"
     >
       {resolvedTheme === "dark" ? <Sun size={16} /> : <Moon size={16} />}

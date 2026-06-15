@@ -18,19 +18,23 @@ export function MobileNav() {
 
   return (
     <nav
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 border-t flex items-center"
-      style={{ background: "var(--background)", borderColor: "var(--border)" }}
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-border bg-background/90 backdrop-blur flex items-stretch"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       {items.map(({ href, icon: Icon, label }) => {
-        const isActive = pathname === href || (href !== "/dashboard" && pathname.startsWith(href));
+        const isActive =
+          pathname === href ||
+          (href !== "/dashboard" && pathname.startsWith(href));
         return (
           <Link
             key={href}
             href={href}
-            className={cn("flex-1 flex flex-col items-center justify-center py-3 gap-1 text-[10px] font-medium transition-colors")}
-            style={{ color: isActive ? "var(--foreground)" : "var(--muted-foreground)" }}
+            className={cn(
+              "flex-1 flex flex-col items-center justify-center py-2.5 gap-1 text-[10px] transition-colors",
+              isActive ? "text-foreground font-medium" : "text-muted-foreground"
+            )}
           >
-            <Icon size={20} strokeWidth={isActive ? 2.5 : 1.5} />
+            <Icon size={20} strokeWidth={isActive ? 2.4 : 1.7} />
             {label}
           </Link>
         );

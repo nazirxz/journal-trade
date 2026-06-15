@@ -7,12 +7,15 @@ import { SessionTimeline } from "@/components/trading/SessionTimeline";
 import { Modal } from "@/components/ui/Modal";
 import { PageSpinner } from "@/components/ui/Spinner";
 import { Plus } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { DEFAULT_SESSIONS } from "@/lib/seeds";
 import type { TradingSession } from "@/types/database";
 
 const COLORS = ["#3b82f6", "#f59e0b", "#10b981", "#8b5cf6", "#ef4444", "#06b6d4", "#f97316", "#84cc16"];
-
 const EMPTY_FORM = { label: "", slug: "", start_time: "09:00", end_time: "11:30", color: "#3b82f6" };
+
+const inputClass =
+  "w-full px-3 py-2.5 text-sm rounded-lg border border-border bg-background text-foreground outline-none focus:border-foreground/40 transition-colors";
 
 export default function SessionsPage() {
   const [sessions, setSessions] = useState<TradingSession[]>([]);
@@ -33,7 +36,6 @@ export default function SessionsPage() {
 
     const list = data || [];
 
-    // Seed defaults for new users
     if (list.length === 0) {
       const seeds = DEFAULT_SESSIONS.map((s, i) => ({ ...s, user_id: session.user.id, sort_order: i }));
       const { data: seeded } = await supabase.from("trading_sessions").insert(seeds).select();
@@ -48,7 +50,7 @@ export default function SessionsPage() {
 
   function openNew() {
     setEditing(null);
-    setForm({ ...EMPTY_FORM, sort_order: sessions.length } as typeof EMPTY_FORM & { sort_order: number });
+    setForm(EMPTY_FORM);
     setModalOpen(true);
   }
 
@@ -69,9 +71,7 @@ export default function SessionsPage() {
     if (editing) {
       await supabase.from("trading_sessions").update({ ...form, slug }).eq("id", editing.id);
     } else {
-      await supabase.from("trading_sessions").insert({
-        ...form, slug, user_id: session.user.id, sort_order: sessions.length,
-      });
+      await supabase.from("trading_sessions").insert({ ...form, slug, user_id: session.user.id, sort_order: sessions.length });
     }
 
     setModalOpen(false);
@@ -88,85 +88,67 @@ export default function SessionsPage() {
   if (loading) return <PageSpinner />;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-6">
+    <div className="max-w-2xl mx-auto px-4 py-8">
+      <div className="flex items-start justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-bold" style={{ fontFamily: "var(--font-family-serif)", color: "var(--foreground)" }}>
-            Sesi Trading
-          </h1>
-          <p className="text-sm mt-0.5" style={{ color: "var(--muted-foreground)" }}>
-            Kelola waktu trading harianmu
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Sesi Trading</h1>
+          <p className="text-sm mt-1 text-muted-foreground">Kelola waktu trading harianmu</p>
         </div>
         <button
           onClick={openNew}
-          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold hover:opacity-80 transition-opacity"
-          style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}
+          className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity shrink-0"
         >
-          <Plus size={15} /> Tambah Sesi
+          <Plus size={15} /> <span className="hidden sm:inline">Tambah Sesi</span>
         </button>
       </div>
 
-      {/* Timeline visual */}
       {sessions.length > 0 && (
         <div className="mb-8">
-          <p className="text-xs font-semibold mb-3 uppercase tracking-wider" style={{ color: "var(--muted-foreground)" }}>
+          <p className="text-xs font-medium mb-3 uppercase tracking-wider text-muted-foreground">
             Timeline Hari Ini
           </p>
           <SessionTimeline sessions={sessions} />
         </div>
       )}
 
-      {/* Cards */}
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         {sessions.map((s) => (
           <SessionCard key={s.id} session={s} onEdit={openEdit} onDelete={handleDelete} />
         ))}
       </div>
 
-      {/* Modal */}
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? "Edit Sesi" : "Tambah Sesi"}>
         <div className="space-y-4">
           <div>
-            <label className="text-xs font-semibold block mb-1.5" style={{ color: "var(--muted-foreground)" }}>Nama Sesi</label>
-            <input
-              type="text"
-              value={form.label}
-              onChange={(e) => setForm({ ...form, label: e.target.value })}
-              placeholder="Cth: Morning Session"
-              className="w-full px-3 py-2.5 text-sm rounded-lg border outline-none"
-              style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }}
-            />
+            <label className="text-xs font-medium block mb-1.5 text-muted-foreground">Nama Sesi</label>
+            <input type="text" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder="Cth: Morning Session" className={inputClass} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold block mb-1.5" style={{ color: "var(--muted-foreground)" }}>Mulai</label>
-              <input type="time" value={form.start_time} onChange={(e) => setForm({ ...form, start_time: e.target.value })}
-                className="w-full px-3 py-2.5 text-sm rounded-lg border outline-none"
-                style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }} />
+              <label className="text-xs font-medium block mb-1.5 text-muted-foreground">Mulai</label>
+              <input type="time" value={form.start_time} onChange={(e) => setForm({ ...form, start_time: e.target.value })} className={inputClass} />
             </div>
             <div>
-              <label className="text-xs font-semibold block mb-1.5" style={{ color: "var(--muted-foreground)" }}>Selesai</label>
-              <input type="time" value={form.end_time} onChange={(e) => setForm({ ...form, end_time: e.target.value })}
-                className="w-full px-3 py-2.5 text-sm rounded-lg border outline-none"
-                style={{ background: "var(--background)", color: "var(--foreground)", borderColor: "var(--border)" }} />
+              <label className="text-xs font-medium block mb-1.5 text-muted-foreground">Selesai</label>
+              <input type="time" value={form.end_time} onChange={(e) => setForm({ ...form, end_time: e.target.value })} className={inputClass} />
             </div>
           </div>
           <div>
-            <label className="text-xs font-semibold block mb-2" style={{ color: "var(--muted-foreground)" }}>Warna</label>
+            <label className="text-xs font-medium block mb-2 text-muted-foreground">Warna</label>
             <div className="flex gap-2 flex-wrap">
               {COLORS.map((c) => (
-                <button key={c} onClick={() => setForm({ ...form, color: c })}
-                  className="w-7 h-7 rounded-full border-2 transition-transform hover:scale-110"
-                  style={{ background: c, borderColor: form.color === c ? "var(--foreground)" : "transparent" }} />
+                <button
+                  key={c}
+                  onClick={() => setForm({ ...form, color: c })}
+                  className={cn("w-7 h-7 rounded-full transition-transform hover:scale-110", form.color === c && "ring-2 ring-offset-2 ring-offset-background ring-foreground")}
+                  style={{ background: c }}
+                />
               ))}
             </div>
           </div>
           <div className="flex gap-2 pt-2">
-            <button onClick={() => setModalOpen(false)} className="flex-1 py-2.5 rounded-lg text-sm font-medium"
-              style={{ background: "var(--muted)", color: "var(--muted-foreground)" }}>Batal</button>
-            <button onClick={handleSave} disabled={saving} className="flex-1 py-2.5 rounded-lg text-sm font-semibold disabled:opacity-60"
-              style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}>
+            <button onClick={() => setModalOpen(false)} className="flex-1 py-2.5 rounded-lg text-sm font-medium bg-muted text-muted-foreground hover:text-foreground transition-colors">Batal</button>
+            <button onClick={handleSave} disabled={saving} className="flex-1 py-2.5 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-60">
               {saving ? "Menyimpan..." : "Simpan"}
             </button>
           </div>

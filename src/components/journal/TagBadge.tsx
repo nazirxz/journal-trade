@@ -1,18 +1,10 @@
 interface TagBadgeProps {
   name: string;
-  color?: string;
 }
 
-export function TagBadge({ name, color = "#6366f1" }: TagBadgeProps) {
+export function TagBadge({ name }: TagBadgeProps) {
   return (
-    <span
-      className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
-      style={{
-        background: `${color}15`,
-        color: color,
-        border: `1px solid ${color}30`,
-      }}
-    >
+    <span className="inline-flex items-center text-xs text-muted-foreground hover:text-foreground transition-colors">
       #{name}
     </span>
   );

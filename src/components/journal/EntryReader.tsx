@@ -21,18 +21,13 @@ export function EntryReader({ content }: EntryReaderProps) {
     ],
     content,
     editable: false,
+    immediatelyRender: false,
   });
 
   if (!editor) return null;
 
   return (
-    <div
-      className="tiptap-editor prose prose-lg max-w-none"
-      style={{
-        color: "var(--foreground)",
-        fontFamily: "var(--font-family-serif)",
-      }}
-    >
+    <div className="tiptap-editor text-foreground">
       <EditorContent editor={editor} />
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Trash2, Clock } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { formatTime } from "@/lib/utils";
 import type { TradingSession } from "@/types/database";
 
@@ -12,38 +12,29 @@ interface SessionCardProps {
 
 export function SessionCard({ session, onEdit, onDelete }: SessionCardProps) {
   return (
-    <div
-      className="flex items-center gap-4 rounded-xl border p-4 transition-shadow hover:shadow-sm"
-      style={{ borderColor: "var(--border)", borderLeftWidth: 4, borderLeftColor: session.color, background: "var(--background)" }}
-    >
-      <div
-        className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
-        style={{ background: `${session.color}20` }}
-      >
-        <Clock size={18} style={{ color: session.color }} />
-      </div>
+    <div className="group flex items-center gap-3 rounded-lg border border-border p-4 transition-colors hover:bg-surface">
+      <span
+        className="w-2.5 h-2.5 rounded-full shrink-0"
+        style={{ background: session.color }}
+      />
 
       <div className="flex-1 min-w-0">
-        <p className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>
-          {session.label}
-        </p>
-        <p className="text-xs mt-0.5" style={{ color: "var(--muted-foreground)" }}>
+        <p className="font-medium text-sm text-foreground">{session.label}</p>
+        <p className="text-xs mt-0.5 text-muted-foreground">
           {formatTime(session.start_time)} – {formatTime(session.end_time)}
         </p>
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
         <button
           onClick={() => onEdit(session)}
-          className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:opacity-70"
-          style={{ background: "var(--muted)", color: "var(--muted-foreground)" }}
+          className="w-8 h-8 rounded-md flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
         >
           <Pencil size={13} />
         </button>
         <button
           onClick={() => onDelete(session.id)}
-          className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:opacity-70"
-          style={{ background: "#fee2e2", color: "#b91c1c" }}
+          className="w-8 h-8 rounded-md flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-red-600 dark:hover:text-red-400 transition-colors"
         >
           <Trash2 size={13} />
         </button>

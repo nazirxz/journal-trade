@@ -7,9 +7,10 @@ import CodeBlock from "@tiptap/extension-code-block";
 import HorizontalRule from "@tiptap/extension-horizontal-rule";
 import Placeholder from "@tiptap/extension-placeholder";
 import {
-  Bold, Italic, UnderlineIcon, Heading1, Heading2,
+  Bold, Italic, Underline as UnderlineIcon, Heading1, Heading2,
   Quote, List, ListOrdered, Code, Minus, RotateCcw, RotateCw,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { JSONContent } from "@tiptap/react";
 
 interface EntryEditorProps {
@@ -33,17 +34,12 @@ const ToolbarBtn = ({
     type="button"
     onClick={onClick}
     title={title}
-    className="w-8 h-8 rounded flex items-center justify-center transition-colors"
-    style={{
-      background: active ? "var(--primary)" : "transparent",
-      color: active ? "var(--primary-foreground)" : "var(--muted-foreground)",
-    }}
-    onMouseEnter={(e) => {
-      if (!active) e.currentTarget.style.background = "var(--muted)";
-    }}
-    onMouseLeave={(e) => {
-      if (!active) e.currentTarget.style.background = "transparent";
-    }}
+    className={cn(
+      "w-8 h-8 rounded-md flex items-center justify-center transition-colors",
+      active
+        ? "bg-primary text-primary-foreground"
+        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+    )}
   >
     {children}
   </button>
@@ -60,10 +56,9 @@ export function EntryEditor({ content, onChange, editable = true }: EntryEditorP
     ],
     content: content || "",
     editable,
+    immediatelyRender: false,
     onUpdate: ({ editor }) => {
-      if (onChange) {
-        onChange(editor.getJSON(), editor.getText());
-      }
+      if (onChange) onChange(editor.getJSON(), editor.getText());
     },
   });
 
@@ -72,10 +67,7 @@ export function EntryEditor({ content, onChange, editable = true }: EntryEditorP
   return (
     <div className="tiptap-editor">
       {editable && (
-        <div
-          className="sticky top-14 z-10 flex items-center gap-0.5 flex-wrap p-2 border-b mb-4"
-          style={{ background: "var(--background)", borderColor: "var(--border)" }}
-        >
+        <div className="sticky top-14 z-10 flex items-center gap-0.5 flex-wrap p-1.5 -mx-1.5 mb-4 border-b border-border bg-background">
           <ToolbarBtn onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive("bold")} title="Bold">
             <Bold size={14} />
           </ToolbarBtn>
@@ -86,7 +78,7 @@ export function EntryEditor({ content, onChange, editable = true }: EntryEditorP
             <UnderlineIcon size={14} />
           </ToolbarBtn>
 
-          <div className="w-px h-5 mx-1" style={{ background: "var(--border)" }} />
+          <div className="w-px h-5 mx-1 bg-border" />
 
           <ToolbarBtn onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} active={editor.isActive("heading", { level: 1 })} title="Heading 1">
             <Heading1 size={14} />
@@ -95,7 +87,7 @@ export function EntryEditor({ content, onChange, editable = true }: EntryEditorP
             <Heading2 size={14} />
           </ToolbarBtn>
 
-          <div className="w-px h-5 mx-1" style={{ background: "var(--border)" }} />
+          <div className="w-px h-5 mx-1 bg-border" />
 
           <ToolbarBtn onClick={() => editor.chain().focus().toggleBlockquote().run()} active={editor.isActive("blockquote")} title="Quote">
             <Quote size={14} />
@@ -109,16 +101,16 @@ export function EntryEditor({ content, onChange, editable = true }: EntryEditorP
           <ToolbarBtn onClick={() => editor.chain().focus().toggleCodeBlock().run()} active={editor.isActive("codeBlock")} title="Code Block">
             <Code size={14} />
           </ToolbarBtn>
-          <ToolbarBtn onClick={() => editor.chain().focus().setHorizontalRule().run()} active={false} title="Divider">
+          <ToolbarBtn onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Divider">
             <Minus size={14} />
           </ToolbarBtn>
 
-          <div className="w-px h-5 mx-1" style={{ background: "var(--border)" }} />
+          <div className="w-px h-5 mx-1 bg-border" />
 
-          <ToolbarBtn onClick={() => editor.chain().focus().undo().run()} active={false} title="Undo">
+          <ToolbarBtn onClick={() => editor.chain().focus().undo().run()} title="Undo">
             <RotateCcw size={14} />
           </ToolbarBtn>
-          <ToolbarBtn onClick={() => editor.chain().focus().redo().run()} active={false} title="Redo">
+          <ToolbarBtn onClick={() => editor.chain().focus().redo().run()} title="Redo">
             <RotateCw size={14} />
           </ToolbarBtn>
         </div>

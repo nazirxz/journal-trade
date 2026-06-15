@@ -11,36 +11,34 @@ interface SectorCardProps {
 
 export function SectorCard({ sector, onEdit, onDelete }: SectorCardProps) {
   return (
-    <div
-      className="relative rounded-xl border p-4 transition-shadow hover:shadow-sm"
-      style={{ borderColor: `${sector.color}40`, borderLeftWidth: 4, borderLeftColor: sector.color, background: "var(--background)" }}
-    >
+    <div className="group rounded-lg border border-border p-4 transition-colors hover:bg-surface">
       <div className="flex items-start justify-between mb-2">
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full" style={{ background: sector.color }} />
-            <span className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>
+            <span
+              className="w-2.5 h-2.5 rounded-full shrink-0"
+              style={{ background: sector.color }}
+            />
+            <span className="font-medium text-sm text-foreground truncate">
               {sector.name}
             </span>
           </div>
           {sector.code && (
-            <span className="text-xs mt-0.5" style={{ color: "var(--muted-foreground)" }}>
+            <span className="text-xs mt-1 ml-4.5 text-muted-foreground block">
               {sector.code}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           <button
             onClick={() => onEdit(sector)}
-            className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors hover:opacity-70"
-            style={{ background: "var(--muted)", color: "var(--muted-foreground)" }}
+            className="w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           >
             <Pencil size={12} />
           </button>
           <button
             onClick={() => onDelete(sector.id)}
-            className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors hover:opacity-70"
-            style={{ background: "#fee2e2", color: "#b91c1c" }}
+            className="w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-red-600 dark:hover:text-red-400 transition-colors"
           >
             <Trash2 size={12} />
           </button>
@@ -48,15 +46,13 @@ export function SectorCard({ sector, onEdit, onDelete }: SectorCardProps) {
       </div>
 
       {sector.description && (
-        <p className="text-xs mb-3 line-clamp-2" style={{ color: "var(--muted-foreground)" }}>
+        <p className="text-xs mb-3 line-clamp-2 text-muted-foreground">
           {sector.description}
         </p>
       )}
 
-      <div className="text-xs" style={{ color: "var(--muted-foreground)" }}>
-        <span className="font-semibold" style={{ color: "var(--foreground)" }}>
-          {sector.holdings_count}
-        </span>{" "}
+      <div className="text-xs text-muted-foreground">
+        <span className="font-medium text-foreground">{sector.holdings_count}</span>{" "}
         holdings
       </div>
     </div>

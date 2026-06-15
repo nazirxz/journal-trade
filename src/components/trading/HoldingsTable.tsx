@@ -40,74 +40,63 @@ export function HoldingsTable({ holdings, onEdit }: HoldingsTableProps) {
       sortDir === "asc" ? <ChevronUp size={12} /> : <ChevronDown size={12} />
     ) : null;
 
-  const thStyle = "px-3 py-2.5 text-left text-xs font-semibold whitespace-nowrap cursor-pointer select-none hover:opacity-70";
+  const thStyle =
+    "px-3 py-2.5 text-left text-xs font-medium text-muted-foreground whitespace-nowrap cursor-pointer select-none hover:text-foreground transition-colors";
 
   if (holdings.length === 0) {
     return (
-      <div className="text-center py-12 text-sm" style={{ color: "var(--muted-foreground)" }}>
+      <div className="text-center py-16 text-sm text-muted-foreground border border-border rounded-lg">
         Belum ada holdings. Tambah saham yang kamu pegang.
       </div>
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border" style={{ borderColor: "var(--border)" }}>
+    <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full text-sm">
         <thead>
-          <tr style={{ background: "var(--muted)", color: "var(--muted-foreground)", borderBottom: "1px solid var(--border)" }}>
+          <tr className="bg-muted border-b border-border">
             <th className={thStyle} onClick={() => toggleSort("ticker")}>
               <span className="flex items-center gap-1">Ticker <SortIcon col="ticker" /></span>
             </th>
-            <th className={thStyle + " hidden sm:table-cell"}>Nama</th>
-            <th className={thStyle + " hidden md:table-cell"}>Sektor</th>
+            <th className={`${thStyle} hidden sm:table-cell`}>Nama</th>
+            <th className={`${thStyle} hidden md:table-cell`}>Sektor</th>
             <th className={thStyle} onClick={() => toggleSort("avg_price")}>
               <span className="flex items-center gap-1">Avg Price <SortIcon col="avg_price" /></span>
             </th>
             <th className={thStyle} onClick={() => toggleSort("quantity")}>
               <span className="flex items-center gap-1">Lot <SortIcon col="quantity" /></span>
             </th>
-            <th className={thStyle + " hidden sm:table-cell"}>Nilai</th>
-            <th className={thStyle}>Status / P&L</th>
+            <th className={`${thStyle} hidden sm:table-cell`}>Nilai</th>
+            <th className={thStyle}>Status</th>
             <th className={thStyle} onClick={() => toggleSort("opened_at")}>
               <span className="flex items-center gap-1">Tanggal <SortIcon col="opened_at" /></span>
             </th>
             <th className={thStyle} />
           </tr>
         </thead>
-        <tbody>
-          {sorted.map((h, i) => (
-            <tr
-              key={h.id}
-              style={{
-                borderTop: i > 0 ? "1px solid var(--border)" : "none",
-                background: "var(--background)",
-              }}
-            >
-              <td className="px-3 py-3 font-bold text-sm" style={{ color: "var(--foreground)" }}>
-                {h.ticker}
-              </td>
-              <td className="px-3 py-3 hidden sm:table-cell text-xs" style={{ color: "var(--muted-foreground)" }}>
+        <tbody className="divide-y divide-border">
+          {sorted.map((h) => (
+            <tr key={h.id} className="bg-background hover:bg-surface transition-colors">
+              <td className="px-3 py-3 font-semibold text-sm text-foreground">{h.ticker}</td>
+              <td className="px-3 py-3 hidden sm:table-cell text-xs text-muted-foreground">
                 {h.name || "—"}
               </td>
               <td className="px-3 py-3 hidden md:table-cell">
                 {h.sector ? (
-                  <span
-                    className="px-2 py-0.5 rounded-full text-xs font-medium"
-                    style={{ background: `${h.sector.color}20`, color: h.sector.color }}
-                  >
+                  <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <span className="w-1.5 h-1.5 rounded-full" style={{ background: h.sector.color }} />
                     {h.sector.name}
                   </span>
                 ) : (
-                  <span style={{ color: "var(--muted-foreground)" }}>—</span>
+                  <span className="text-muted-foreground">—</span>
                 )}
               </td>
-              <td className="px-3 py-3 text-sm" style={{ color: "var(--foreground)" }}>
+              <td className="px-3 py-3 text-sm text-foreground tabular-nums">
                 Rp {formatCurrency(h.avg_price)}
               </td>
-              <td className="px-3 py-3 text-sm" style={{ color: "var(--foreground)" }}>
-                {h.quantity}
-              </td>
-              <td className="px-3 py-3 text-xs hidden sm:table-cell" style={{ color: "var(--foreground)" }}>
+              <td className="px-3 py-3 text-sm text-foreground tabular-nums">{h.quantity}</td>
+              <td className="px-3 py-3 text-xs hidden sm:table-cell text-foreground tabular-nums">
                 Rp {formatCurrency(h.avg_price * h.quantity * 100)}
               </td>
               <td className="px-3 py-3">
@@ -118,14 +107,13 @@ export function HoldingsTable({ holdings, onEdit }: HoldingsTableProps) {
                   showAmount={false}
                 />
               </td>
-              <td className="px-3 py-3 text-xs" style={{ color: "var(--muted-foreground)" }}>
+              <td className="px-3 py-3 text-xs text-muted-foreground whitespace-nowrap">
                 {formatDate(h.opened_at)}
               </td>
               <td className="px-3 py-3">
                 <button
                   onClick={() => onEdit(h)}
-                  className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors hover:opacity-70"
-                  style={{ background: "var(--muted)", color: "var(--muted-foreground)" }}
+                  className="w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                 >
                   <Pencil size={12} />
                 </button>

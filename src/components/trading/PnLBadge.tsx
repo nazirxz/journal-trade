@@ -11,7 +11,7 @@ interface PnLBadgeProps {
 export function PnLBadge({ avgPrice, closePrice, quantity, showAmount = true }: PnLBadgeProps) {
   if (!closePrice) {
     return (
-      <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: "#dbeafe", color: "#1d4ed8" }}>
+      <span className="inline-flex items-center text-xs px-2 py-0.5 rounded-full font-medium bg-muted text-muted-foreground">
         Open
       </span>
     );
@@ -23,17 +23,17 @@ export function PnLBadge({ avgPrice, closePrice, quantity, showAmount = true }: 
 
   return (
     <span
-      className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium"
-      style={{
-        background: isPositive ? "#dcfce7" : "#fee2e2",
-        color: isPositive ? "#15803d" : "#b91c1c",
-      }}
+      className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium ${
+        isPositive
+          ? "text-emerald-600 dark:text-emerald-400"
+          : "text-red-600 dark:text-red-400"
+      }`}
     >
-      {isPositive ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
+      {isPositive ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
       {pnlPct.toFixed(1)}%
       {showAmount && (
-        <span>
-          {" "}({isPositive ? "+" : ""}Rp {formatCurrency(Math.abs(pnl))})
+        <span className="text-muted-foreground">
+          ({isPositive ? "+" : "−"}Rp {formatCurrency(Math.abs(pnl))})
         </span>
       )}
     </span>

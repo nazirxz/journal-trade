@@ -13,14 +13,14 @@ export function SessionTimeline({ sessions }: SessionTimelineProps) {
       {sessions.map((session) => (
         <div
           key={session.id}
-          className="flex-1 min-w-[120px] rounded-xl p-3 flex-shrink-0"
-          style={{ background: `${session.color}15`, border: `1px solid ${session.color}30` }}
+          className="flex-1 min-w-[120px] rounded-lg border border-border p-3 shrink-0"
         >
-          <div className="w-2 h-2 rounded-full mb-2" style={{ background: session.color }} />
-          <p className="text-xs font-semibold" style={{ color: session.color }}>
-            {session.label}
-          </p>
-          <p className="text-xs mt-0.5" style={{ color: "var(--muted-foreground)" }}>
+          <span
+            className="block w-2 h-2 rounded-full mb-2"
+            style={{ background: session.color }}
+          />
+          <p className="text-xs font-medium text-foreground">{session.label}</p>
+          <p className="text-xs mt-0.5 text-muted-foreground">
             {formatTime(session.start_time)} – {formatTime(session.end_time)}
           </p>
         </div>

@@ -1,0 +1,12 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="120" fill="#18181b"/>
+  <g fill="none" stroke="#fafafa" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <!-- journal outline -->
+    <rect x="150" y="132" width="212" height="248" rx="28"/>
+    <!-- spine line -->
+    <line x1="200" y1="132" x2="200" y2="380"/>
+    <!-- upward trend -->
+    <polyline points="232,316 268,272 296,300 340,236"/>
+    <polyline points="316,236 340,236 340,260"/>
+  </g>
+</svg>

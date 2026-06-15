@@ -34,13 +34,10 @@ export function TopNav({ displayName }: TopNavProps) {
     : "TJ";
 
   return (
-    <header
-      className="sticky top-0 z-30 border-b px-4 h-14 flex items-center justify-between lg:px-6"
-      style={{ background: "var(--background)", borderColor: "var(--border)" }}
-    >
+    <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur px-4 h-14 flex items-center justify-between lg:px-6">
       {/* Mobile brand */}
       <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
-        <span className="font-bold text-base" style={{ fontFamily: "var(--font-family-serif)", color: "var(--foreground)" }}>
+        <span className="font-semibold text-[15px] tracking-tight text-foreground">
           Trade Journal
         </span>
       </Link>
@@ -50,8 +47,7 @@ export function TopNav({ displayName }: TopNavProps) {
       <div className="flex items-center gap-2">
         <Link
           href="/dashboard/new"
-          className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-opacity hover:opacity-80"
-          style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}
+          className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-primary text-primary-foreground transition-opacity hover:opacity-90"
         >
           <PenSquare size={13} />
           Tulis
@@ -63,25 +59,20 @@ export function TopNav({ displayName }: TopNavProps) {
         <div className="relative" ref={ref}>
           <button
             onClick={() => setOpen(!open)}
-            className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold transition-opacity hover:opacity-80"
-            style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}
+            className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-semibold bg-primary text-primary-foreground transition-opacity hover:opacity-90"
           >
             {initials}
           </button>
 
           {open && (
-            <div
-              className="absolute right-0 top-11 w-44 rounded-xl shadow-lg border py-1 z-50"
-              style={{ background: "var(--background)", borderColor: "var(--border)" }}
-            >
-              <div className="px-3 py-2 text-xs" style={{ color: "var(--muted-foreground)" }}>
+            <div className="absolute right-0 top-11 w-48 rounded-lg shadow-lg border border-border bg-background py-1 z-50">
+              <div className="px-3 py-2 text-xs text-muted-foreground truncate">
                 {displayName}
               </div>
-              <div className="h-px mx-3 my-1" style={{ background: "var(--border)" }} />
+              <div className="h-px mx-2 my-1 bg-border" />
               <Link
                 href="/dashboard/settings"
-                className="flex items-center gap-2 px-3 py-2 text-sm transition-colors hover:opacity-70"
-                style={{ color: "var(--foreground)" }}
+                className="flex items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-surface transition-colors"
                 onClick={() => setOpen(false)}
               >
                 <User size={14} />
@@ -89,8 +80,7 @@ export function TopNav({ displayName }: TopNavProps) {
               </Link>
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-2 w-full px-3 py-2 text-sm transition-colors hover:opacity-70"
-                style={{ color: "var(--destructive)" }}
+                className="flex items-center gap-2 w-full px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-surface transition-colors"
               >
                 <LogOut size={14} />
                 Keluar
